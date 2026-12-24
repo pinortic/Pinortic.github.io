@@ -50,6 +50,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
  else if(px.y>seam+s){vec2 sp=px-vec2(0.,s);col=samp(sp);e=sp.y-seam;}
  else{vec3 w=samp(vec2(px.x,seam));float ux=abs(px.x-cen.x)/(sz*sc);col=w*smoothstep(.315,.36,ux);}
  float dx=abs(px.x-cen.x)/(sz*sc*.37);float inside=1.-smoothstep(.85,1.,dx);
+ if(s>=1.&&e<1e8){float ux=abs(px.x-cen.x)/(sz*sc);float inner=1.-smoothstep(.315,.36,ux);col*=1.-inner*(1.-smoothstep(0.,.06*sz*sc,e));}
  float g=0.;
  if(s<1.){g=exp(-abs(px.y-seam)/(4.*sc))*inside*glow;}
  col+=vec3(.75,.45,1.)*g*1.4;
