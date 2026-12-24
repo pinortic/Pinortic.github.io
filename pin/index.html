@@ -6,17 +6,20 @@
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;font-family:-apple-system,"Vazirmatn",Tahoma,sans-serif;color:#e9dcff}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#ui{position:fixed;left:0;right:0;top:50%;transform:translateY(-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;display:flex;flex-direction:column;align-items:center;gap:22px}
-#ui.on{opacity:1;transform:translateY(-50%) scale(1);pointer-events:auto}
-#title{font-size:19px;letter-spacing:.5px;color:#d9c2ff;text-shadow:0 0 14px rgba(170,90,255,.6);min-height:24px}
-#dots{display:flex;gap:18px;direction:ltr}
-.dot{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(200,160,255,.55);box-shadow:inset 0 0 6px rgba(190,140,255,.35),0 0 8px rgba(150,70,255,.25);position:relative;overflow:hidden}
+#ui{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;display:flex;flex-direction:column;align-items:center;gap:16px;
+ padding:20px 26px 22px;border-radius:26px;border:1.5px solid rgba(180,110,255,.7);
+ background:linear-gradient(160deg,rgba(90,30,170,.28),rgba(30,5,60,.55));
+ box-shadow:0 0 22px rgba(150,70,255,.45),inset 0 0 18px rgba(170,100,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#ui.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#title{font-size:17px;letter-spacing:.5px;color:#d9c2ff;text-shadow:0 0 14px rgba(170,90,255,.6);min-height:24px}
+#dots{display:flex;gap:15px;direction:ltr}
+.dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(200,160,255,.55);box-shadow:inset 0 0 6px rgba(190,140,255,.35),0 0 8px rgba(150,70,255,.25);position:relative;overflow:hidden}
 .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d8ff 0,#b26bff 35%,#6a1fd0 75%,#3a0a80 100%);transform:scale(0);transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
 .dot.f::after{transform:scale(1)}
 #dots.shake{animation:sh .45s}
 @keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
-#pad{display:grid;grid-template-columns:repeat(3,68px);gap:14px 22px;direction:ltr}
-.k{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:#efe4ff;
+#pad{display:grid;grid-template-columns:repeat(3,52px);gap:10px 18px;direction:ltr}
+.k{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;color:#efe4ff;
  background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.16),rgba(150,90,255,.07) 45%,rgba(40,10,80,.25) 100%);
  border:1px solid rgba(190,150,255,.28);box-shadow:inset 0 1px 6px rgba(255,255,255,.08),0 0 12px rgba(120,50,220,.15);transition:transform .12s,background .12s}
 .k:active{transform:scale(.9);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.3),rgba(170,100,255,.35) 50%,rgba(60,15,120,.5))}
@@ -83,7 +86,7 @@ const has=()=>!!localStorage.getItem('fam_pin');
 function paint(){dots.forEach((d,i)=>d.classList.toggle('f',i<entry.length));}
 function setTitle(x){title.textContent=x;}
 function open(){mode=has()?'enter':'new';setTitle(has()?'رمزت رو بزن':'رمزت رو بساز');entry='';first='';paint();
- tg.glow=1;setTimeout(()=>{tg.s=.31;tg.glow=.7;},380);setTimeout(()=>ui.classList.add('on'),750);}
+ tg.glow=1;setTimeout(()=>{tg.s=.27;tg.glow=.7;},380);setTimeout(()=>ui.classList.add('on'),750);}
 function closeTo(home){ui.classList.remove('on');tg.s=0;tg.glow=0;mode='closed';
  if(home){setTimeout(()=>{tg.sc=.3;tg.cy=.12;hello.style.opacity=1;mode='home';},700);}}
 function wrong(){dotsBox.classList.remove('shake');void dotsBox.offsetWidth;dotsBox.classList.add('shake');setTimeout(()=>{entry='';paint();},380);}
@@ -92,6 +95,7 @@ function done(){if(mode==='new'){first=entry;entry='';paint();mode='confirm';set
  if(mode==='enter'){if(entry===localStorage.getItem('fam_pin')){setTitle('✓');setTimeout(()=>closeTo(true),350);}else{setTitle('رمز اشتباهه');wrong();}}}
 function press(v){if(!['new','confirm','enter'].includes(mode))return;if(v==='⌫'){entry=entry.slice(0,-1);paint();return;}
  if(v===''||entry.length>=4)return;entry+=v;paint();if(entry.length===4)setTimeout(done,220);}
-addEventListener('pointerdown',e=>{if(mode==='closed')open();else if(mode==='home'){tg.sc=1;tg.cy=.5;hello.style.opacity=0;mode='closed';}});
+ui.addEventListener('pointerdown',e=>e.stopPropagation());
+addEventListener('pointerdown',e=>{if(['new','confirm','enter'].includes(mode)){closeTo(false);return;}if(mode==='closed')open();else if(mode==='home'){tg.sc=1;tg.cy=.5;hello.style.opacity=0;mode='closed';}});
 document.getElementById('reset').addEventListener('pointerdown',e=>{e.stopPropagation();localStorage.removeItem('fam_pin');location.reload();});
 </script></body></html>
