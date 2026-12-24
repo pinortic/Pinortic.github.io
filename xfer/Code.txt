@@ -1,0 +1,64 @@
+var SHEET_ID = '1j5832MWmtH1os0jQ7rDm5SsteKdCeTbLZBBd2HyA0EE';
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('index')
+    .setTitle('Family')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover')
+    .addMetaTag('apple-mobile-web-app-capable', 'yes')
+    .addMetaTag('mobile-web-app-capable', 'yes')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function userRow_(user) {
+  var sh = SpreadsheetApp.openById(SHEET_ID).getSheetByName('Users');
+  var n = sh.getLastRow() - 1;
+  if (n < 1) return null;
+  var v = sh.getRange(2, 1, n, 4).getValues();
+  for (var i = 0; i < v.length; i++) {
+    if (v[i][0] === user) return { sh: sh, r: i + 2, v: v[i] };
+  }
+  return null;
+}
+
+function hash_(pin, salt) {
+  var d = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + ':' + pin, Utilities.Charset.UTF_8);
+  return Utilities.base64Encode(d);
+}
+
+function getStatus(user) {
+  var x = userRow_(user);
+  if (!x) return { ok: false };
+  return { ok: true, hasPin: !!x.v[1] };
+}
+
+function setPin(user, pin) {
+  pin = String(pin);
+  if (!/^[0-9]{4}$/.test(pin)) return { ok: false, err: 'bad' };
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var x = userRow_(user);
+    if (!x) return { ok: false, err: 'nouser' };
+    if (x.v[1]) return { ok: false, err: 'exists' };
+    var salt = Utilities.getUuid();
+    x.sh.getRange(x.r, 2, 1, 3).setValues([[hash_(pin, salt), salt, new Date()]]);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function checkPin(user, pin) {
+  var cache = CacheService.getScriptCache();
+  var key = 'fail_' + user;
+  var fails = Number(cache.get(key) || 0);
+  if (fails >= 5) return { ok: false, err: 'wait' };
+  var x = userRow_(user);
+  if (!x || !x.v[1]) return { ok: false, err: 'nopin' };
+  if (hash_(String(pin), x.v[2]) === x.v[1]) {
+    cache.remove(key);
+    return { ok: true };
+  }
+  cache.put(key, String(fails + 1), 300);
+  return { ok: false, err: 'wrong' };
+}

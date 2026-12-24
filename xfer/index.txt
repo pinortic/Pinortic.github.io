@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#000">
+<title>Family</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;font-family:-apple-system,"Vazirmatn",Tahoma,sans-serif;color:#e9dcff}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#ui{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;transition:opacity .45s ease,transform .45s ease;display:flex;flex-direction:column;align-items:center;gap:16px;
+ padding:20px 26px 22px}
+#ui.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#title{font-size:17px;letter-spacing:.5px;color:#d9c2ff;text-shadow:0 0 14px rgba(170,90,255,.6);min-height:24px}
+#dots{display:flex;gap:15px;direction:ltr}
+.dot{width:18px;height:18px;border-radius:50%;border:1.5px solid rgba(200,160,255,.55);box-shadow:inset 0 0 6px rgba(190,140,255,.35),0 0 8px rgba(150,70,255,.25);position:relative;overflow:hidden}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0d8ff 0,#b26bff 35%,#6a1fd0 75%,#3a0a80 100%);transform:scale(0);transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.dot.f::after{transform:scale(1)}
+#dots.shake{animation:sh .45s}
+@keyframes sh{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}
+#pad{display:grid;grid-template-columns:repeat(3,52px);gap:10px 18px;direction:ltr}
+.k{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;color:#efe4ff;
+ background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.16),rgba(150,90,255,.07) 45%,rgba(40,10,80,.25) 100%);
+ border:1px solid rgba(190,150,255,.28);box-shadow:inset 0 1px 6px rgba(255,255,255,.08),0 0 12px rgba(120,50,220,.15);transition:transform .12s,background .12s}
+.k:active{transform:scale(.9);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.3),rgba(170,100,255,.35) 50%,rgba(60,15,120,.5))}
+.k.e{visibility:hidden}
+#who{display:none;gap:16px}.pill{padding:12px 26px;border-radius:30px;font-size:18px;color:#efe4ff;border:1px solid rgba(190,150,255,.35);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.14),rgba(150,90,255,.08) 50%,rgba(40,10,80,.3));box-shadow:0 0 12px rgba(120,50,220,.2)}.pill:active{transform:scale(.94)}
+#notme{font-size:12px;color:#7d68a3;margin-top:-6px}
+#ui.whom #who{display:flex}#ui.whom #dots,#ui.whom #pad,#ui.whom #notme{display:none}
+#hello{position:fixed;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#d9c2ff;opacity:0;transition:opacity .9s;text-shadow:0 0 14px rgba(170,90,255,.6)}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui"><div id="title"></div><div id="who"><div class="pill" data-u="amin">امین</div><div class="pill" data-u="hamsar">همسر</div></div><div id="notme">من نیستم</div><div id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+<div id="pad"></div></div>
+<div id="hello">خوش اومدی 💜</div>
+<script>
+const cv=document.getElementById('c'),gl=cv.getContext('webgl');
+const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
+const fs=`precision highp float;uniform sampler2D tx;uniform float t,s,glow,sz,sc;uniform vec2 res,cen;
+vec3 samp(vec2 px){vec2 uv=(px-cen)/(sz*sc)+.5;
+ if(uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return vec3(0.);
+ vec2 c=uv-.5;float d=length(c);float circ=1.-smoothstep(.33,.37,d);
+ float surf=.49+.012*sin(uv.x*6.+t*.9)+.008*sin(uv.x*11.-t*1.3);
+ float liq=smoothstep(surf-.07,surf+.02,uv.y)*circ;
+ vec2 o=vec2(.0045*sin(uv.y*38.+t*1.6)+.003*sin(uv.x*23.-t*1.1),.006*sin(uv.x*17.+t*1.3)+.0035*sin(uv.y*29.-t*.9));
+ vec2 q=uv+o*liq;q.y-=.006*sin(t*.8)*liq;
+ vec3 col=texture2D(tx,q).rgb;col*=1.+.07*liq*sin(q.x*42.+t*1.7)*sin(q.y*37.-t*1.2);
+ return col*(1.+.04*sin(t*1.1)*circ);}
+void main(){vec2 px=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
+ float seam=cen.y+(.46-.5)*sz*sc;vec3 col=vec3(0.);float e=1e9;
+ if(px.y<seam-s){vec2 sp=px+vec2(0.,s);col=samp(sp);e=seam-sp.y;}
+ else if(px.y>seam+s){vec2 sp=px-vec2(0.,s);col=samp(sp);e=sp.y-seam;}
+ else{vec3 w=samp(vec2(px.x,seam));float ux=abs(px.x-cen.x)/(sz*sc);col=w*smoothstep(.315,.36,ux);}
+ float dx=abs(px.x-cen.x)/(sz*sc*.37);float inside=1.-smoothstep(.85,1.,dx);
+ if(s>=1.&&e<1e8){float ux=abs(px.x-cen.x)/(sz*sc);float inner=1.-smoothstep(.315,.36,ux);col*=1.-inner*(1.-smoothstep(0.,.06*sz*sc,e));}
+ float g=0.;
+ if(s<1.){g=exp(-abs(px.y-seam)/(4.*sc))*inside*glow;}
+ col+=vec3(.75,.45,1.)*g*1.4;
+ gl_FragColor=vec4(col,1.);}`;
+function sh(ty,src){const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);return x;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const L=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(L);gl.vertexAttribPointer(L,2,gl.FLOAT,false,0,0);
+const U={};['t','s','glow','sz','sc','res','cen'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+let W,H,dpr;function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;gl.viewport(0,0,W,H);}
+size();addEventListener('resize',size);
+const tex=gl.createTexture();const img=new Image();img.crossOrigin='anonymous';
+img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+ [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR));
+ [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T].forEach(p=>gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE));requestAnimationFrame(loop);};
+img.src='https://pinortic.github.io/sample/sphere2.jpg';
+/* animated state */
+const st={s:0,glow:0,sc:1,cy:.5};const tg={s:0,glow:0,sc:1,cy:.5};
+function ease(a,b,k){return a+(b-a)*k;}
+const t0=performance.now();let last=t0;
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;
+ for(const k in st)st[k]=ease(st[k],tg[k],1-Math.exp(-dt*4.2));
+ const m=Math.min(W,H);const sz=m*.86;
+ gl.uniform1f(U.t,(now-t0)/600);gl.uniform1f(U.s,st.s*H);gl.uniform1f(U.glow,st.glow);gl.uniform1f(U.sz,sz);gl.uniform1f(U.sc,st.sc);
+ gl.uniform2f(U.res,W,H);gl.uniform2f(U.cen,W/2,st.cy*H);
+ gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop);}
+/* PIN logic (demo: stored on this phone) */
+const ui=document.getElementById('ui'),title=document.getElementById('title'),dots=[...document.querySelectorAll('.dot')],dotsBox=document.getElementById('dots'),pad=document.getElementById('pad'),hello=document.getElementById('hello');
+let mode='closed',entry='',first='',busy=false;
+const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+let user=localStorage.getItem('fam_user');
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(v=>{const d=document.createElement('div');d.className='k'+(v===''?' e':'');d.textContent=v;
+ d.addEventListener('pointerdown',e=>{e.stopPropagation();press(v);});pad.appendChild(d);});
+document.querySelectorAll('.pill').forEach(p=>p.addEventListener('pointerdown',e=>{e.stopPropagation();user=p.dataset.u;localStorage.setItem('fam_user',user);loadStatus();}));
+document.getElementById('notme').addEventListener('pointerdown',e=>{e.stopPropagation();localStorage.removeItem('fam_user');user=null;whoStep();});
+function paint(){dots.forEach((d,i)=>d.classList.toggle('f',i<entry.length));}
+function setTitle(x){title.textContent=x;}
+function whoStep(){mode='who';ui.classList.add('whom');setTitle('کی هستی؟');}
+function loadStatus(){ui.classList.remove('whom');mode='wait';setTitle('...');entry='';first='';paint();
+ run('getStatus',user).then(r=>{if(!r.ok){localStorage.removeItem('fam_user');user=null;whoStep();return;}
+  mode=r.hasPin?'enter':'new';setTitle(r.hasPin?'رمزت رو بزن':'رمزت رو بساز');}).catch(()=>{setTitle('اتصال برقرار نشد');mode='wait';});}
+function openOrb(){tg.glow=1;setTimeout(()=>{tg.s=.27;tg.glow=.7;},380);setTimeout(()=>ui.classList.add('on'),750);
+ if(!user)whoStep();else loadStatus();}
+function closeTo(home){ui.classList.remove('on');tg.s=0;tg.glow=0;mode='closed';
+ if(home){setTimeout(()=>{tg.sc=.3;tg.cy=.12;hello.style.opacity=1;mode='home';clearTimeout(window._hk);window._hk=setTimeout(()=>hello.style.opacity=0,2600);},700);}}
+function wrong(){dotsBox.classList.remove('shake');void dotsBox.offsetWidth;dotsBox.classList.add('shake');setTimeout(()=>{entry='';paint();},380);}
+function done(){
+ if(mode==='new'){first=entry;entry='';paint();mode='confirm';setTitle('یه بار دیگه بزن');return;}
+ if(mode==='confirm'){if(entry!==first){setTitle('یکی نبود؛ دوباره بساز');mode='new';wrong();return;}
+  busy=true;run('setPin',user,first).then(r=>{busy=false;if(r.ok){setTitle('رمزت ساخته شد ✓');setTimeout(()=>closeTo(true),600);}
+   else if(r.err==='exists'){mode='enter';setTitle('رمز قبلاً ساخته شده؛ بزنش');wrong();}else{setTitle('خطا؛ دوباره');mode='new';wrong();}})
+   .catch(()=>{busy=false;setTitle('اتصال برقرار نشد');mode='new';wrong();});return;}
+ if(mode==='enter'){busy=true;run('checkPin',user,entry).then(r=>{busy=false;if(r.ok){setTitle('✓');setTimeout(()=>closeTo(true),350);}
+   else if(r.err==='wait'){setTitle('چند دقیقه صبر کن');wrong();}else{setTitle('رمز اشتباهه');wrong();}})
+   .catch(()=>{busy=false;setTitle('اتصال برقرار نشد');wrong();});}}
+function press(v){if(busy||!['new','confirm','enter'].includes(mode))return;if(v==='⌫'){entry=entry.slice(0,-1);paint();return;}
+ if(v===''||entry.length>=4)return;entry+=v;paint();if(entry.length===4)setTimeout(done,220);}
+ui.addEventListener('pointerdown',e=>e.stopPropagation());
+addEventListener('pointerdown',e=>{if(['new','confirm','enter','who','wait'].includes(mode)){if(busy)return;closeTo(false);return;}if(mode==='closed')openOrb();else if(mode==='home'){tg.sc=1;tg.cy=.5;hello.style.opacity=0;mode='closed';}});
+</script></body></html>
