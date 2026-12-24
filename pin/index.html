@@ -23,7 +23,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .k:active{transform:scale(.9);background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.3),rgba(170,100,255,.35) 50%,rgba(60,15,120,.5))}
 .k.e{visibility:hidden}
 #reset{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:0;right:0;text-align:center;font-size:12px;color:#5d4a80}
-#hello{position:fixed;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#d9c2ff;opacity:0;transition:opacity .6s;text-shadow:0 0 14px rgba(170,90,255,.6)}
+#hello{position:fixed;left:0;right:0;top:58%;text-align:center;font-size:18px;color:#d9c2ff;opacity:0;transition:opacity .9s;text-shadow:0 0 14px rgba(170,90,255,.6)}
 </style></head>
 <body>
 <canvas id="c"></canvas>
@@ -88,7 +88,7 @@ function setTitle(x){title.textContent=x;}
 function open(){mode=has()?'enter':'new';setTitle(has()?'رمزت رو بزن':'رمزت رو بساز');entry='';first='';paint();
  tg.glow=1;setTimeout(()=>{tg.s=.27;tg.glow=.7;},380);setTimeout(()=>ui.classList.add('on'),750);}
 function closeTo(home){ui.classList.remove('on');tg.s=0;tg.glow=0;mode='closed';
- if(home){setTimeout(()=>{tg.sc=.3;tg.cy=.12;hello.style.opacity=1;mode='home';},700);}}
+ if(home){setTimeout(()=>{tg.sc=.3;tg.cy=.12;hello.style.opacity=1;mode='home';clearTimeout(window._hk);window._hk=setTimeout(()=>hello.style.opacity=0,2600);},700);}}
 function wrong(){dotsBox.classList.remove('shake');void dotsBox.offsetWidth;dotsBox.classList.add('shake');setTimeout(()=>{entry='';paint();},380);}
 function done(){if(mode==='new'){first=entry;entry='';paint();mode='confirm';setTitle('یه بار دیگه بزن');return;}
  if(mode==='confirm'){if(entry===first){localStorage.setItem('fam_pin',first);setTitle('رمزت ساخته شد ✓');setTimeout(()=>closeTo(true),600);}else{setTitle('یکی نبود؛ دوباره بساز');mode='new';wrong();}return;}
