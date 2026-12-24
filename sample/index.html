@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fa"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Family</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#orb{position:fixed;left:50%;top:50%;width:min(86vw,86vh);height:min(86vw,86vh);
+ transform:translate(-50%,-50%) scale(1);transform-origin:50% 50%;
+ transition:transform .9s cubic-bezier(.65,0,.35,1),top .9s cubic-bezier(.65,0,.35,1);cursor:pointer}
+#orb.small{top:calc(env(safe-area-inset-top,0px) + min(86vw,86vh)*.15 + 8px);transform:translate(-50%,-50%) scale(.3)}
+canvas{width:100%;height:100%;display:block}
+</style></head>
+<body>
+<div id="orb"><canvas id="c"></canvas></div>
+<script>
+const SRC='sphere.jpg';
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{premultipliedAlpha:false});
+const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;uv.y=1.-uv.y;gl_Position=vec4(p,0,1);}`;
+const fs=`precision highp float;varying vec2 uv;uniform sampler2D tx;uniform float t;
+void main(){
+ vec2 c=uv-.5;float d=length(c);
+ float circ=1.-smoothstep(.33,.37,d);
+ float surf=.47+.035*sin(uv.x*6.+t*.9)+.02*sin(uv.x*11.-t*1.3);
+ float liq=smoothstep(surf-.07,surf+.02,uv.y)*circ;
+ vec2 o=vec2(.0045*sin(uv.y*38.+t*1.6)+.003*sin(uv.x*23.-t*1.1),
+             .006*sin(uv.x*17.+t*1.3)+.0035*sin(uv.y*29.-t*.9));
+ vec2 q=uv+o*liq;
+ float bob=.006*sin(t*.8)*liq;q.y-=bob;
+ vec3 col=texture2D(tx,q).rgb;
+ float sh=sin(q.x*42.+t*1.7)*sin(q.y*37.-t*1.2);
+ col*=1.+.07*liq*sh;
+ float br=1.+.04*sin(t*1.1)*circ;
+ gl_FragColor=vec4(col*br,1.);
+}`;
+function sh(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const ut=gl.getUniformLocation(pr,'t');
+const tex=gl.createTexture();
+function size(){const dpr=Math.min(devicePixelRatio||1,2);const r=cv.getBoundingClientRect();cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);gl.viewport(0,0,cv.width,cv.height);}
+const img=new Image();img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ size();requestAnimationFrame(loop);};
+img.src=SRC;
+const t0=performance.now();
+function loop(){gl.uniform1f(ut,(performance.now()-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop);}
+addEventListener('resize',size);
+const orb=document.getElementById('orb');orb.addEventListener('click',()=>orb.classList.toggle('small'));
+</script>
+</body></html>
