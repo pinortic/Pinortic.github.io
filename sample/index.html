@@ -13,14 +13,14 @@ canvas{width:100%;height:100%;display:block}
 <body>
 <div id="orb"><canvas id="c"></canvas></div>
 <script>
-const SRC='sphere.jpg';
+const SRC='sphere2.jpg';
 const cv=document.getElementById('c'),gl=cv.getContext('webgl',{premultipliedAlpha:false});
 const vs=`attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;uv.y=1.-uv.y;gl_Position=vec4(p,0,1);}`;
 const fs=`precision highp float;varying vec2 uv;uniform sampler2D tx;uniform float t;
 void main(){
  vec2 c=uv-.5;float d=length(c);
  float circ=1.-smoothstep(.33,.37,d);
- float surf=.47+.035*sin(uv.x*6.+t*.9)+.02*sin(uv.x*11.-t*1.3);
+ float surf=.49+.012*sin(uv.x*6.+t*.9)+.008*sin(uv.x*11.-t*1.3);
  float liq=smoothstep(surf-.07,surf+.02,uv.y)*circ;
  vec2 o=vec2(.0045*sin(uv.y*38.+t*1.6)+.003*sin(uv.x*23.-t*1.1),
              .006*sin(uv.x*17.+t*1.3)+.0035*sin(uv.y*29.-t*.9));
@@ -46,7 +46,7 @@ const img=new Image();img.onload=()=>{gl.bindTexture(gl.TEXTURE_2D,tex);
  size();requestAnimationFrame(loop);};
 img.src=SRC;
 const t0=performance.now();
-function loop(){gl.uniform1f(ut,(performance.now()-t0)/1000);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop);}
+function loop(){gl.uniform1f(ut,(performance.now()-t0)/600);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);requestAnimationFrame(loop);}
 addEventListener('resize',size);
 const orb=document.getElementById('orb');orb.addEventListener('click',()=>orb.classList.toggle('small'));
 </script>
