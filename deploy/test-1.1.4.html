@@ -48,7 +48,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <div id="ui"><div id="title"></div><div id="who"><div class="pill" data-u="amin">👨🏻</div><div class="pill" data-u="hamsar">👩🏻</div></div><div id="notme">من نیستم</div><div id="dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
 <div id="pad"></div></div>
 <div id="hello">خوش اومدی 💜</div><div id="bar"><span id="bu"></span><span id="bd"></span><span id="bt"></span></div><div id="log"></div>
-<script>window.google={script:{run:{withSuccessHandler(f){return{withFailureHandler(g){return new Proxy({},{get:(_,fn)=>(...a)=>setTimeout(()=>f({ok:true,hasPin:true,tok:'t',rows:[{u:'amin',e:'TEST',t:Date.now(),d:'Android'}]}),300)})}}}}}};</script><script>
+<script>(function(){const g=HTMLCanvasElement.prototype.getContext;const P=new Proxy(function(){},{get(t,k){if(k==='canvas')return document.createElement('canvas');if(k==='drawingBufferWidth'||k==='drawingBufferHeight')return 100;return typeof k==='string'&&/^[A-Z_0-9]+$/.test(k)?1:function(){return 1}}});HTMLCanvasElement.prototype.getContext=function(t,o){if(/webgl/.test(t))return P;return g.call(this,t,o)};})();</script><script>window.google={script:{run:{withSuccessHandler(f){return{withFailureHandler(g){return new Proxy({},{get:(_,fn)=>(...a)=>setTimeout(()=>f({ok:true,hasPin:true,tok:'t',rows:[{u:'amin',e:'TEST',t:Date.now(),d:'Android'}]}),300)})}}}}}};</script><script>
 const cv=document.getElementById('c'),gl=cv.getContext('webgl');
 const vs=`attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 const fs=`precision highp float;uniform sampler2D tx,tx2;uniform float t,s,glow,sz,sc,txa;uniform vec2 res,cen;
